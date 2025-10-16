@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Details - Book Exchange</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">📚 Book Exchange</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/upload">Upload Book</a></li>
+                <li><a href="/contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="loading" class="loading">Loading book details...</div>
+            <div id="error" class="error" style="display: none;"></div>
+            <div id="book-details" class="book-details" style="display: none;">
+                <div class="book-details-image" id="book-image">
+                    📖
+                </div>
+                <div class="book-details-info">
+                    <h1 id="book-title"></h1>
+                    <h2 id="book-author"></h2>
+                    <div class="price" id="book-price"></div>
+                    <div class="book-condition" id="book-condition"></div>
+                    <p class="description" id="book-description"></p>
+                    
+                    <div class="contact-info">
+                        <h3>Contact Seller</h3>
+                        <p><strong>Name:</strong> <span id="seller-name"></span></p>
+                        <p><strong>Email:</strong> <span id="seller-email"></span></p>
+                        <p><strong>Phone:</strong> <span id="seller-phone"></span></p>
+                    </div>
+                    
+                    <button id="sold-btn" class="sold-btn" onclick="markAsSold()">Mark as Sold</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Book Exchange. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/details.js"></script>
+</body>
+</html>
