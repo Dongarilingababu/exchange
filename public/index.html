@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Exchange - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">📚 Book Exchange</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/upload">Upload Book</a></li>
+                <li><a href="/contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1 class="page-title">Welcome to Book Exchange</h1>
+            <p style="text-align: center; margin-bottom: 2rem; color: #7f8c8d; font-size: 1.1rem;">
+                Discover, buy, and sell books in your community. Find your next great read!
+            </p>
+            
+            <div id="loading" class="loading">Loading books...</div>
+            <div id="error" class="error" style="display: none;"></div>
+            <div id="books-container" class="books-grid"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Book Exchange. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
