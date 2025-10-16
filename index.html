@@ -1,48 +1,114 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Campus Marketplace</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book Exchange</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; }
+    h1 { margin-bottom: 8px; }
+    form { display: grid; gap: 8px; max-width: 420px; margin-bottom: 16px; }
+    input { padding: 8px 10px; font-size: 14px; }
+    button { padding: 8px 12px; font-size: 14px; cursor: pointer; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .card { border: 1px solid #ddd; padding: 10px 12px; border-radius: 8px; margin: 8px 0; }
+    .muted { color: #666; font-size: 12px; }
+    .sold { text-decoration: line-through; color: #888; }
+  </style>
+  <script>
+    async function fetchJSON(url, options) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function loadBooks() {
+      const list = document.getElementById('items');
+      list.innerHTML = 'Loading...';
+      try {
+        const books = await fetchJSON('/api/books');
+        if (!books.length) {
+          list.innerHTML = '<p class="muted">No books yet. Add one!</p>';
+          return;
+        }
+        list.innerHTML = books.map(renderBook).join('');
+      } catch (e) {
+        list.innerHTML = `<p class="muted">Failed to load: ${e.message}</p>`;
+      }
+    }
+
+    function renderBook(book) {
+      const soldClass = book.sold ? 'sold' : '';
+      return `
+        <div class="card" data-id="${book.id}">
+          <div class="row" style="justify-content: space-between;">
+            <div>
+              <div class="${soldClass}"><strong>${escapeHtml(book.title)}</strong> — $${escapeHtml(book.price)}</div>
+              <div class="muted">Contact: ${escapeHtml(book.contact)}</div>
+            </div>
+            <div class="row">
+              ${book.sold ? '' : `<button onclick="markSold('${book.id}')">Mark sold</button>`}
+              <button onclick="removeBook('${book.id}')">Delete</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    async function addItem(ev) {
+      ev?.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const price = document.getElementById('price').value.trim();
+      const contact = document.getElementById('contact').value.trim();
+      if (!title || !price || !contact) return alert('Please fill all fields.');
+      await fetchJSON('/api/books', { method: 'POST', body: JSON.stringify({ title, price, contact }) });
+      document.getElementById('title').value = '';
+      document.getElementById('price').value = '';
+      document.getElementById('contact').value = '';
+      await loadBooks();
+    }
+
+    async function markSold(id) {
+      await fetchJSON(`/api/books/${id}/sold`, { method: 'PATCH' });
+      await loadBooks();
+    }
+
+    async function removeBook(id) {
+      await fetchJSON(`/api/books/${id}`, { method: 'DELETE' });
+      await loadBooks();
+    }
+
+    window.addEventListener('DOMContentLoaded', loadBooks);
+  </script>
 </head>
 <body>
-  <h1>Campus Marketplace</h1>
+  <h1>Book Exchange</h1>
+  <p class="muted">List books for sale or exchange and contact owners.</p>
 
-  <h3>Add Item</h3>
-  <input id="title" placeholder="Title"><br>
-  <input id="price" placeholder="Price"><br>
-  <input id="contact" placeholder="Contact"><br>
-  <button onclick="addItem()">Add</button>
+  <form onsubmit="addItem(event)">
+    <input id="title" placeholder="Book title" />
+    <div class="row">
+      <input id="price" placeholder="Price (e.g. 10)" style="flex:1" />
+      <input id="contact" placeholder="Contact (email/phone)" style="flex:2" />
+    </div>
+    <div class="row">
+      <button type="submit">Add book</button>
+      <button type="button" onclick="loadBooks()">Refresh</button>
+    </div>
+  </form>
 
-  <h3>Items</h3>
+  <h3>Books</h3>
   <div id="items"></div>
-
-  <script>
-    let items = [];
-
-    function addItem() {
-      let t = document.getElementById("title").value;
-      let p = document.getElementById("price").value;
-      let c = document.getElementById("contact").value;
-
-      if (t && p && c) {
-        items.push({title: t, price: p, contact: c});
-        display();
-      }
-    }
-
-    function display() {
-      let list = "";
-      for (let i = 0; i < items.length; i++) {
-        list += `<p>${items[i].title} - $${items[i].price} 
-                 (Contact: ${items[i].contact}) 
-                 <button onclick="sold(${i})">Sold</button></p>`;
-      }
-      document.getElementById("items").innerHTML = list;
-    }
-
-    function sold(i) {
-      items.splice(i, 1);
-      display();
-    }
-  </script>
 </body>
 </html>
